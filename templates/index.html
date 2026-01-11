@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="he">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מחולל QR Code</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Heebo', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            direction: rtl;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #4facfe 75%, #00f2fe 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientShift {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            color: #333;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 
+                0 20px 60px rgba(0, 0, 0, 0.3),
+                0 0 0 1px rgba(255, 255, 255, 0.5) inset;
+            max-width: 600px;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            margin-bottom: 30px;
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+            letter-spacing: -0.5px;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #555;
+            text-align: right;
+        }
+
+        select,
+        input,
+        textarea {
+            padding: 14px 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background: #fff;
+            color: #333;
+            width: 100%;
+        }
+
+        select:focus,
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        select:hover,
+        input:hover,
+        textarea:hover {
+            border-color: #b0b0b0;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+            font-family: inherit;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 16px 32px;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            position: relative;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        button:hover::before {
+            left: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        #qrCode {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 200px;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        #qrCode img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            background: white;
+            padding: 20px;
+            animation: scaleIn 0.4s ease-out;
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0.9);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        #downloadLink {
+            display: none;
+            margin-top: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 14px 28px;
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            animation: fadeInUp 0.4s ease-out;
+        }
+
+        #downloadLink:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .qr-result {
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+
+            .container {
+                padding: 30px 25px;
+                border-radius: 20px;
+            }
+
+            h1 {
+                font-size: 26px;
+                margin-bottom: 25px;
+            }
+
+            select,
+            input,
+            textarea,
+            button {
+                font-size: 16px;
+                padding: 12px 16px;
+            }
+
+            button {
+                padding: 14px 24px;
+            }
+
+            #qrCode {
+                margin-top: 25px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 25px 20px;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+
+            select,
+            input,
+            textarea {
+                font-size: 15px;
+                padding: 12px 14px;
+            }
+
+            button {
+                font-size: 16px;
+                padding: 12px 20px;
+            }
+        }
+
+        /* Smooth transitions for dynamic fields */
+        #dynamicFields {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Loading state */
+        .loading {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(102, 126, 234, 0.2);
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>מחולל QR Code</h1>
+        <form id="qrForm" onsubmit="generateQRCode(event)">
+            <div class="form-group">
+                <label for="qrType">סוג QR Code</label>
+                <select id="qrType" onchange="updateFields()">
+                    <option value="wifi">WiFi</option>
+                    <option value="url">קישור לאתר</option>
+                    <option value="contact">פרטי קשר</option>
+                    <option value="sms">הודעת SMS</option>
+                    <option value="whatsapp">WhatsApp</option>
+                    <option value="email">כתובת דוא"ל</option>
+                    <option value="geo">מיקום גיאוגרפי</option>
+                    <option value="event">אירוע בלוח שנה</option>
+                </select>
+            </div>
+
+            <div id="dynamicFields">
+                <!-- השדות הדינמיים יתווספו כאן -->
+            </div>
+
+            <button type="submit">צור QR Code</button>
+        </form>
+        <div class="qr-result">
+            <div id="qrCode"></div>
+            <a id="downloadLink">⬇ הורד תמונה</a>
+        </div>
+    </div>
+
+    <script>
+        const dynamicFields = document.getElementById('dynamicFields');
+
+        function updateFields() {
+            const type = document.getElementById('qrType').value;
+            
+            // Add fade out animation
+            dynamicFields.style.opacity = '0';
+            dynamicFields.style.transform = 'translateY(-10px)';
+            
+            setTimeout(() => {
+                dynamicFields.innerHTML = '';
+
+                switch (type) {
+                    case 'wifi':
+                        dynamicFields.innerHTML = `
+                            <div class="form-group">
+                                <input type="text" id="ssid" placeholder="שם הרשת (SSID)" required>
+                            </div>
+                            <div class="form-group">
+                                <input type="password" id="password" placeholder="סיסמת הרשת" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="encryption">סוג הצפנה</label>
+                                <select id="encryption">
+                                    <option value="WPA">WPA</option>
+                                    <option value="WEP">WEP</option>
+                                    <option value="">ללא הצפנה</option>
+                                </select>
+                            </div>`;
+                        break;
+
+                    case 'url':
+                        dynamicFields.innerHTML = `
+                            <div class="form-group">
+                                <input type="url" id="url" placeholder="כתובת URL (לדוגמה: https://example.com)" required>
+                            </div>`;
+                        break;
+
+                    case 'contact':
+                        dynamicFields.innerHTML = `
+                            <div class="form-group">
+                                <input type="text" id="name" placeholder="שם מלא" required>
+                            </div>
+                            <div class="form-group">
+                                <input type="tel" id="phone" placeholder="מספר טלפון">
+                            </div>
+                            <div class="form-group">
+                                <input type="email" id="email" placeholder="דוא"ל">
+                            </div>`;
+                        break;
+
+                    case 'sms':
+                        dynamicFields.innerHTML = `
+                            <div class="form-group">
+                                <input type="tel" id="smsTo" placeholder="מספר טלפון" required>
+                            </div>
+                            <div class="form-group">
+                                <textarea id="smsMessage" placeholder="תוכן ההודעה"></textarea>
+                            </div>`;
+                        break;
+
+                    case 'whatsapp':
+                        dynamicFields.innerHTML = `
+                            <div class="form-group">
+                                <label for="whatsappNumber">מספר טלפון (עם קוד מדינה, לדוגמה: 972501234567)</label>
+                                <input type="tel" id="whatsappNumber" placeholder="מספר טלפון (ללא + או 0)" required>
+                            </div>
+                            <div class="form-group">
+                                <textarea id="whatsappMessage" placeholder="תוכן ההודעה (אופציונלי)"></textarea>
+                            </div>`;
+                        break;
+
+                    case 'email':
+                        dynamicFields.innerHTML = `
+                            <div class="form-group">
+                                <input type="email" id="emailTo" placeholder="כתובת דוא"ל" required>
+                            </div>
+                            <div class="form-group">
+                                <input type="text" id="emailSubject" placeholder="נושא">
+                            </div>
+                            <div class="form-group">
+                                <textarea id="emailBody" placeholder="תוכן"></textarea>
+                            </div>`;
+                        break;
+
+                    case 'geo':
+                        dynamicFields.innerHTML = `
+                            <div class="form-group">
+                                <input type="text" id="latitude" placeholder="קו רוחב (Latitude)" required>
+                            </div>
+                            <div class="form-group">
+                                <input type="text" id="longitude" placeholder="קו אורך (Longitude)" required>
+                            </div>`;
+                        break;
+
+                    case 'event':
+                        dynamicFields.innerHTML = `
+                            <div class="form-group">
+                                <input type="text" id="eventTitle" placeholder="כותרת האירוע" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="startTime">זמן התחלה</label>
+                                <input type="datetime-local" id="startTime" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="endTime">זמן סיום</label>
+                                <input type="datetime-local" id="endTime">
+                            </div>
+                            <div class="form-group">
+                                <input type="text" id="location" placeholder="מיקום">
+                            </div>`;
+                        break;
+                }
+                
+                // Fade in animation
+                dynamicFields.style.opacity = '1';
+                dynamicFields.style.transform = 'translateY(0)';
+            }, 150);
+        }
+
+        function generateQRCode(event) {
+            event.preventDefault();
+            const type = document.getElementById('qrType').value;
+            let qrData = '';
+
+            switch (type) {
+                case 'wifi':
+                    const ssid = document.getElementById('ssid').value;
+                    const password = document.getElementById('password').value;
+                    const encryption = document.getElementById('encryption').value;
+                    qrData = `WIFI:S:${ssid};T:${encryption};P:${password};;`;
+                    break;
+
+                case 'url':
+                    qrData = document.getElementById('url').value;
+                    break;
+
+                case 'contact':
+                    const name = document.getElementById('name').value;
+                    const phone = document.getElementById('phone').value || '';
+                    const email = document.getElementById('email').value || '';
+                    qrData = `BEGIN:VCARD\nVERSION:3.0\nN:${name}\nTEL:${phone}\nEMAIL:${email}\nEND:VCARD`;
+                    break;
+
+                case 'sms':
+                    const smsTo = document.getElementById('smsTo').value;
+                    const smsMessage = document.getElementById('smsMessage').value || '';
+                    qrData = `SMSTO:${smsTo}:${smsMessage}`;
+                    break;
+
+                case 'whatsapp':
+                    const whatsappNumber = document.getElementById('whatsappNumber').value;
+                    const whatsappMessage = document.getElementById('whatsappMessage').value || '';
+                    // Remove any non-digit characters and ensure proper format
+                    const cleanNumber = whatsappNumber.replace(/\D/g, '');
+                    if (whatsappMessage) {
+                        qrData = `https://wa.me/${cleanNumber}?text=${encodeURIComponent(whatsappMessage)}`;
+                    } else {
+                        qrData = `https://wa.me/${cleanNumber}`;
+                    }
+                    break;
+
+                case 'email':
+                    const emailTo = document.getElementById('emailTo').value;
+                    const emailSubject = encodeURIComponent(document.getElementById('emailSubject').value || '');
+                    const emailBody = encodeURIComponent(document.getElementById('emailBody').value || '');
+                    qrData = `MAILTO:${emailTo}?subject=${emailSubject}&body=${emailBody}`;
+                    break;
+
+                case 'geo':
+                    const latitude = document.getElementById('latitude').value;
+                    const longitude = document.getElementById('longitude').value;
+                    qrData = `geo:${latitude},${longitude}`;
+                    break;
+
+                case 'event':
+                    const eventTitle = document.getElementById('eventTitle').value;
+                    const startTime = document.getElementById('startTime').value;
+                    const endTime = document.getElementById('endTime').value || '';
+                    const location = document.getElementById('location').value || '';
+                    // Format datetime for iCalendar
+                    const formatDateTime = (dt) => {
+                        if (!dt) return '';
+                        return dt.replace(/[-:]/g, '').replace('T', 'T').substring(0, 15) + 'Z';
+                    };
+                    qrData = `BEGIN:VEVENT\nSUMMARY:${eventTitle}\nDTSTART:${formatDateTime(startTime)}\nDTEND:${formatDateTime(endTime)}\nLOCATION:${location}\nEND:VEVENT`;
+                    break;
+            }
+
+            const qrCodeContainer = document.getElementById('qrCode');
+            const downloadLink = document.getElementById('downloadLink');
+            
+            // Show loading state
+            qrCodeContainer.innerHTML = '<div class="loading"></div>';
+            downloadLink.style.display = 'none';
+
+            QRCode.toDataURL(qrData, { 
+                width: 300,
+                margin: 2,
+                color: {
+                    dark: '#000000',
+                    light: '#FFFFFF'
+                }
+            }, (err, url) => {
+                if (err) {
+                    console.error(err);
+                    qrCodeContainer.innerHTML = '<p style="color: #e74c3c;">שגיאה ביצירת QR Code. נסה שוב.</p>';
+                    return;
+                }
+
+                qrCodeContainer.innerHTML = '';
+                const img = document.createElement('img');
+                img.src = url;
+                img.alt = 'QR Code';
+                img.style.maxWidth = '100%';
+                qrCodeContainer.appendChild(img);
+
+                downloadLink.href = url;
+                downloadLink.download = `qr-code-${Date.now()}.png`;
+                downloadLink.style.display = 'inline-block';
+            });
+        }
+
+        // Initialize the default fields
+        updateFields();
+    </script>
+</body>
+
+</html>
